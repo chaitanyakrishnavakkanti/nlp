@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NLP - RAG Analyzer</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ---------- Global / Background ---------- */
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: #0a0a1a;
+      color: #e6e6e6
+    }
+
+    #particles-js {
+      position: fixed;
+      inset: 0;
+      z-index: 1
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 28px;
+      box-sizing: border-box
+    }
+
+    /* ---------- Header / Title ---------- */
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-family: Poppins, Inter, Arial;
+      font-size: 56px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1;
+      background: linear-gradient(90deg, #3b82f6, #6d28d9, #db2777, #f97316, #16a34a, #3b82f6);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: text-gradient 6s linear infinite;
+    }
+
+    @keyframes text-gradient {
+      to {
+        background-position: 200% center
+      }
+    }
+
+    .subtitle {
+      color: #b8b8c8;
+      margin-top: 8px;
+      font-size: 16px;
+    }
+
+    /* ---------- Tabs ---------- */
+    .tabs {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 18px 0 26px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #1f2130;
+      color: #e7e7ee;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .6);
+      transition: all .18s ease;
+    }
+
+    .tab:hover {
+      transform: translateY(-2px)
+    }
+
+    .tab.active {
+      background: linear-gradient(90deg, #3b82f6, #6366f1);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.18);
+    }
+
+    /* ---------- Card ---------- */
+    .card {
+      background: linear-gradient(180deg, rgba(18, 18, 30, 0.85), rgba(12, 12, 20, 0.85));
+      border-radius: 14px;
+      padding: 22px;
+      border: 1px solid rgba(60, 60, 80, 0.25);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #9cc2ff;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 180px;
+      background: #0f1420;
+      border-radius: 10px;
+      border: 1px solid rgba(60, 60, 80, 0.5);
+      padding: 14px;
+      color: #e6eefc;
+      font-size: 15px;
+      box-sizing: border-box;
+      resize: vertical;
+      font-family: Inter, Arial;
+    }
+
+    .textarea:focus {
+      outline: none;
+      box-shadow: 0 6px 30px rgba(99, 102, 241, 0.08);
+      border-color: #6366f1
+    }
+
+    /* ---------- Button ---------- */
+    .controls {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px;
+      flex-direction: column;
+    }
+
+    .btn-primary {
+      padding: 14px 18px;
+      font-weight: 800;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+      font-size: 16px
+    }
+
+    .btn-primary:disabled {
+      opacity: .6;
+      cursor: not-allowed
+    }
+
+    /* spinner miniature (prepend into button) */
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, .18);
+      border-top-color: white;
+      animation: spin .85s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* ---------- Meta & Result ---------- */
+    .meta {
+      margin-top: 12px;
+      color: #9aa0b4;
+      font-size: 13px
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0c0f17;
+      border: 1px solid rgba(60, 60, 80, 0.4);
+      color: #e6eefc;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .result.error {
+      color: #ffd6d6;
+      background: #2b1012;
+      border-color: #5b1a1a
+    }
+
+    /* ---------- small screens ---------- */
+    @media (max-width:720px) {
+      .brand {
+        font-size: 36px
+      }
+
+      .card {
+        padding: 16px
+      }
+
+      .textarea {
+        min-height: 140px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Particles background -->
+  <div id="particles-js"></div>
+
+  <div class="container">
+    <header class="header">
+      <h1 class="brand">NLP - RAG</h1>
+      <div class="subtitle">AI Text Analyzer</div>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Features">
+      <button class="tab active" data-task="summarize">✨ Summarize</button>
+      <button class="tab" data-task="sentiment">☁️ Sentiment</button>
+      <button class="tab" data-task="ner">🏷️ NER</button>
+      <button class="tab" data-task="rag">🤖 RAG Query</button>
+    </div>
+
+    <section class="card" aria-labelledby="card-title">
+      <div id="card-title" class="card-title">✨ Text Summarization</div>
+
+      <textarea id="text-input" class="textarea" placeholder="Enter text to summarize..."></textarea>
+
+      <div class="controls">
+        <button id="submit-button" class="btn-primary">Generate Summary</button>
+        <div id="meta" class="meta" aria-live="polite"></div>
+        <div id="result" class="result" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Particles.js lib -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+
+  <!-- App Logic (merged + robust) -->
+  <script>
+    /***********************
+     * Part 1: Particles (starfield)
+     ***********************/
+    particlesJS("particles-js", {
+      "particles": {
+        "number": { "value": 150, "density": { "enable": true, "value_area": 800 } },
+        "color": { "value": "#ffffff" },
+        "shape": { "type": "circle" },
+        "opacity": { "value": 0.85, "random": true, "anim": { "enable": true, "speed": 0.5, "opacity_min": 0.15, "sync": false } },
+        "size": { "value": 2, "random": true },
+        "line_linked": { "enable": false },
+        "move": { "enable": true, "speed": 0.6, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false }
+      },
+      "interactivity": { "detect_on": "canvas", "events": { "onhover": { "enable": false }, "onclick": { "enable": false } }, "modes": {} },
+      "retina_detect": true
+    });
+
+    /***********************
+     * Part 2: UI Behaviour + API Integration
+     ***********************/
+    // Elements
+    const tabs = document.querySelectorAll('.tab');
+    const textarea = document.getElementById('text-input');
+    const submitBtn = document.getElementById('submit-button');
+    const meta = document.getElementById('meta');
+    const resultBox = document.getElementById('result');
+    const cardTitle = document.getElementById('card-title');
+
+    // helper to get active task
+    function activeTask() {
+      return document.querySelector('.tab.active').dataset.task;
+    }
+
+    // Tab switching
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+
+      const task = t.dataset.task;
+      if (task === 'summarize') {
+        cardTitle.textContent = '✨ Text Summarization';
+        textarea.placeholder = 'Enter text to summarize...';
+        submitBtn.textContent = 'Generate Summary';
+      } else if (task === 'sentiment') {
+        cardTitle.textContent = '☁️ Sentiment Analysis';
+        textarea.placeholder = 'Enter text to analyze sentiment...';
+        submitBtn.textContent = 'Analyze Sentiment';
+      } else if (task === 'ner') {
+        cardTitle.textContent = '🏷️ Named Entity Recognition';
+        textarea.placeholder = 'Enter text for entity extraction... (try: "Elon Musk founded SpaceX in California.")';
+        submitBtn.textContent = 'Extract Entities';
+      } else if (task === 'rag') {
+        cardTitle.textContent = '🤖 RAG Query';
+        textarea.placeholder = 'Enter your question or query for the RAG system...';
+        submitBtn.textContent = 'Run RAG Query';
+      }
+      resultBox.style.display = 'none';
+      resultBox.classList.remove('error');
+      resultBox.textContent = '';
+      meta.textContent = '';
+    }));
+
+    // endpoint resolver
+    function endpointForTask(task) {
+      if (task === 'summarize') return '/summarize';
+      if (task === 'sentiment') return '/sentiment';
+      if (task === 'ner') return '/ner';
+      if (task === 'rag') return '/rag-query';
+      return '/summarize';
+    }
+
+    // show helpers
+    function showResult(content) {
+      resultBox.classList.remove('error');
+      resultBox.style.display = 'block';
+      resultBox.textContent = content;
+    }
+    function showError(content) {
+      resultBox.classList.add('error');
+      resultBox.style.display = 'block';
+      resultBox.textContent = 'Error: ' + content;
+    }
+    function clearUI() {
+      resultBox.style.display = 'none';
+      resultBox.textContent = '';
+      resultBox.classList.remove('error');
+      meta.textContent = '';
+    }
+
+    // click handler
+    submitBtn.addEventListener('click', async () => {
+      clearUI();
+
+      const raw = textarea.value || '';
+      const text = raw.trim();
+      if (!text) { alert('Please enter some text or query.'); textarea.focus(); return; }
+
+      const task = activeTask();
+      const endpoint = endpointForTask(task);
+      const payload = (task === 'rag') ? { query: text } : { text: text };
+
+      // UI: spinner + disable
+      submitBtn.disabled = true;
+      const spinner = document.createElement('span');
+      spinner.className = 'spinner';
+      submitBtn.prepend(spinner);
+
+      meta.textContent = 'Sending request to backend...';
+
+      const backendUrl = `http://127.0.0.1:8000${endpoint}`;
+      const start = Date.now();
+
+      try {
+        const res = await fetch(backendUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const took = Date.now() - start;
+        meta.textContent = `HTTP ${res.status} — took ${took} ms`;
+
+        // Try parse JSON, else text
+        const ct = res.headers.get('content-type') || '';
+        let body = null;
+        if (ct.includes('application/json')) {
+          body = await res.json();
+        } else {
+          body = await res.text();
+        }
+
+        if (!res.ok) {
+          // show error content
+          if (typeof body === 'object') showError(JSON.stringify(body, null, 2));
+          else showError(String(body));
+          return;
+        }
+
+        // Success responses: present according to task
+        if (task === 'summarize') {
+          if (body && body.summary) showResult(body.summary);
+          else showResult(JSON.stringify(body, null, 2));
+        } else if (task === 'sentiment') {
+          // show full sentiment json
+          showResult(JSON.stringify(body, null, 2));
+        } else if (task === 'ner') {
+          // show entities and friendly message if none
+          if (body && Array.isArray(body.entities)) {
+            if (body.entities.length === 0) {
+              showResult("No named entities found.\n\n" + JSON.stringify(body, null, 2));
+            } else {
+              // pretty-print entity list
+              const pretty = body.entities.map(e => `${e.word || e.text} — ${e.entity || e.label || ''} (${e.score ?? ''})`).join('\n');
+              showResult(pretty + '\n\n' + JSON.stringify(body, null, 2));
+            }
+          } else {
+            showResult(JSON.stringify(body, null, 2));
+          }
+        } else if (task === 'rag') {
+          // unify common keys: 'answer', 'result', 'response'
+          if (body && (body.answer || body.result || body.response)) {
+            const val = body.answer || body.result || body.response;
+            // if it's an object, stringify; else show text
+            showResult(typeof val === 'object' ? JSON.stringify(val, null, 2) : String(val));
+          } else {
+            // fallback: show entire body
+            showResult(JSON.stringify(body, null, 2));
+          }
+        } else {
+          showResult(JSON.stringify(body, null, 2));
+        }
+
+      } catch (err) {
+        console.error('Fetch error', err);
+        showError('Could not connect to backend. Is it running? See console for details.');
+      } finally {
+        // cleanup spinner + button state
+        const s = submitBtn.querySelector('.spinner');
+        if (s) s.remove();
+        submitBtn.disabled = false;
+      }
+    });
+
+    // autofocus
+    textarea.focus();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,79 @@
+
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, arrows.meta, positioning}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+\begin{document}
+
+\section*{MedLink Pro: Clinical Orchestration Activity Diagram}
+
+This diagram illustrates the sequential-hybrid workflow of the MedLink Pro platform, including the dual-model ensemble, semantic RAG, and swarm orchestration.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=1.5cm, auto, align=center]
+        % Styles
+        \tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=red!20]
+        \tikzstyle{io} = [trapezium, trapezium left angle=70, trapezium right angle=110, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=blue!20]
+        \tikzstyle{process} = [rectangle, minimum width=4cm, minimum height=1cm, text centered, draw=black, fill=orange!20]
+        \tikzstyle{decision} = [diamond, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=green!20]
+        \tikzstyle{arrow} = [thick,->,>=stealth]
+
+        % Nodes
+        \node (start) [startstop] {Start};
+        \node (input) [io, below of=start] {Input: Symptoms, \\ History, \& Image};
+        
+        % Dual-Model Ensemble
+        \node (ensemble) [process, below of=input] {\textbf{Dual-Model Ensemble} \\ (BERT + RoBERTa)};
+        \node (bert) [process, right of=ensemble, xshift=4cm] {BERT: Medical Entity \\ Extraction (MER)};
+        \node (roberta) [process, left of=ensemble, xshift=-4cm] {RoBERTa: Clinical \\ Urgency Analysis};
+        
+        % Vision Layer
+        \node (vision_dec) [decision, below of=ensemble, yshift=-0.5cm] {Image \\ Provided?};
+        \node (vision_proc) [process, right of=vision_dec, xshift=3cm] {Multi-Modal Vision \\ Feature Extraction};
+        
+        % RAG & Symbolic
+        \node (rag) [process, below of=vision_dec, yshift=-1cm] {\textbf{Semantic RAG Retrieval} \\ (Clinical Evidence Index)};
+        \node (symbolic) [process, below of=rag] {\textbf{Symbolic Verification} \\ (Rule-based Safety Checks)};
+        
+        % Swarm Orchestration
+        \node (swarm) [process, below of=symbolic] {\textbf{Parallel Swarm Orchestration} \\ (24+ Specialists)};
+        
+        % Validation & Synthesis
+        \node (validation) [process, below of=swarm] {\textbf{Clinical Validation Agent} \\ (Fact-Check \& Hallucination Audit)};
+        \node (coordinator) [process, below of=validation] {\textbf{Coordinator Agent} \\ (Executive Synthesis)};
+        
+        % Training Loop
+        \node (training) [process, below of=coordinator] {\textbf{Neural Training Loop} \\ (Record Feedback \& Update Memory)};
+        
+        \node (output) [io, below of=training] {Output: Hybrid Ensemble \\ Clinical Report};
+        \node (stop) [startstop, below of=output] {End};
+
+        % Arrows
+        \draw [arrow] (start) -- (input);
+        \draw [arrow] (input) -- (ensemble);
+        \draw [arrow] (ensemble) -- (bert);
+        \draw [arrow] (ensemble) -- (roberta);
+        \draw [arrow] (bert) |- (vision_dec);
+        \draw [arrow] (roberta) |- (vision_dec);
+        
+        \draw [arrow] (vision_dec) -- node[anchor=south] {Yes} (vision_proc);
+        \draw [arrow] (vision_proc) |- (rag);
+        \draw [arrow] (vision_dec) -- node[anchor=east] {No} (rag);
+        
+        \draw [arrow] (rag) -- (symbolic);
+        \draw [arrow] (symbolic) -- (swarm);
+        \draw [arrow] (swarm) -- (validation);
+        \draw [arrow] (validation) -- (coordinator);
+        \draw [arrow] (coordinator) -- (training);
+        \draw [arrow] (training) -- (output);
+        \draw [arrow] (output) -- (stop);
+
+    \end{tikzpicture}
+    \caption{Activity Diagram for MedLink Pro Sequential Hybrid Workflow}
+\end{figure}
+
+\end{document}

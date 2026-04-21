@@ -1,0 +1,24 @@
+### Classical Hybrid Model Comparison Results
+- Dataset: `clinical_tabular_dataset.csv`
+- Disease classes: 12
+- Training samples: 6400
+- Test samples: 1600
+- Model 1 (SVM): 1.0000
+- Model 2 (Random Forest): 1.0000
+- Hybrid Model (Weighted Voting SVM + RF): 1.0000
+
+Project Positioning:
+- This classical hybrid model is the lightweight baseline for structured symptom-to-disease prediction.
+- It now trains on a larger generated medical dataset shared across the project.
+- The advanced transformer pipeline in `train_transformer_hybrid.py` extends this with:
+  - `bert-base-uncased` for general symptom semantics
+  - Clinical RoBERTa (`allenai/biomed_roberta_base`) for domain-aware medical language
+  - A fusion classifier that combines both embeddings into one hybrid clinical model
+
+Presentation takeaway:
+The project now contains both:
+1. A classical machine learning hybrid baseline (SVM + Random Forest)
+2. A transformer hybrid architecture (BERT + Clinical RoBERTa)
+
+This makes the project stronger academically because it compares traditional ensembling
+with a richer hybrid transformer workflow on a larger shared clinical dataset.

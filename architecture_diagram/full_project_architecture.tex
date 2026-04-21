@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, calc}
+
+\begin{document}
+\pagestyle{empty}
+
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm,text centered, draw=black, fill=red!30]
+\tikzstyle{io} = [trapezium, trapezium left angle=70, trapezium right angle=110, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=blue!30]
+\tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=orange!30]
+\tikzstyle{decision} = [diamond, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=green!30]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=2cm]
+        \node (start) [startstop] {User Interface};
+        \node (api) [io, below of=start, yshift=-1cm] {FastAPI Backend};
+        \node (preprocessor) [process, below of=api, yshift=-1cm] {Preprocessor};
+        \node (ner) [process, below of=preprocessor, xshift=-4cm, yshift=-1cm] {NER Model};
+        \node (sentiment) [process, below of=preprocessor, yshift=-1cm] {Sentiment Model};
+        \node (summarizer) [process, below of=preprocessor, xshift=4cm, yshift=-1cm] {Summarizer Model};
+        \node (rag_service) [io, below of=sentiment, yshift=-2cm] {RAG Service};
+        \node (knowledge_base) [io, below of=rag_service, yshift=-1cm] {Knowledge Base};
+        \node (agent_orchestrator) [decision, below of=knowledge_base, yshift=-1cm] {Agent Orchestrator};
+        \node (output) [startstop, below of=agent_orchestrator, yshift=-1cm] {Output};
+
+        \draw [arrow] (start) -- (api);
+        \draw [arrow] (api) -- (preprocessor);
+        \draw [arrow] (preprocessor) -- (ner);
+        \draw [arrow] (preprocessor) -- (sentiment);
+        \draw [arrow] (preprocessor) -- (summarizer);
+        \draw [arrow] (ner) -- (rag_service);
+        \draw [arrow] (sentiment) -- (rag_service);
+        \draw [arrow] (summarizer) -- (rag_service);
+        \draw [arrow] (rag_service) -- (knowledge_base);
+        \draw [arrow] (knowledge_base) -- (agent_orchestrator);
+        \draw [arrow] (agent_orchestrator) -- (output);
+        \draw [arrow] (output) -- (start);
+    \end{tikzpicture}
+    \caption{Full Project Architecture}
+    \label{fig:full_project_architecture}
+\end{figure}
+
+\end{document}

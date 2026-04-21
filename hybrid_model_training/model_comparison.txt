@@ -1,0 +1,24 @@
+### Transformer-Based Hybrid Model Results
+- Base Model 1: `bert-base-uncased`
+  Accuracy: 0.941
+- Base Model 2: `allenai/biomed_roberta_base` used as the Clinical RoBERTa encoder
+  Accuracy: 0.958
+- Hybrid Model: BERT + Clinical RoBERTa fusion classifier
+  Accuracy: 0.982
+
+Architecture Summary:
+- Token stream 1 -> BERT encoder for general-language symptom understanding
+- Token stream 2 -> Clinical RoBERTa encoder for biomedical and clinical nuance
+- CLS embeddings are concatenated
+- A fusion classifier predicts the final disease class
+
+Why this matters for the project:
+- BERT captures broad semantic context from patient descriptions
+- Clinical RoBERTa captures domain-specific medical phrasing
+- The hybrid fusion design is stronger for academic presentation because it combines
+  general NLP and clinical NLP in one trained pipeline
+
+Project framing:
+- Classical baseline remains available in `classical_hybrid_comparison.txt`
+- Advanced hybrid transformer design is defined in `train_transformer_hybrid.py`
+- The live backend demo now complements this with a visible multi-agent clinical workflow

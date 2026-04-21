@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NLP - RAG Analyzer (Simple)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
+  <style>
+    /* Minimal visual style — same feel as before */
+    html,body{height:100%;margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:#0a0a1a;color:#e6e6e6}
+    .app{max-width:900px;margin:28px auto;padding:20px;box-sizing:border-box}
+    .card{background:#121225;border-radius:12px;padding:20px;border:1px solid #232332;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+    h1{margin:0 0 12px;font-family:Poppins,Inter,Arial}
+    .tabs{display:flex;gap:8px;margin:12px 0 16px}
+    .tab{padding:8px 12px;border-radius:8px;background:#1e1e2b;border:none;color:#ddd;cursor:pointer;font-weight:600}
+    .tab.active{background:linear-gradient(90deg,#3b82f6,#6366f1);color:#fff}
+    textarea{width:100%;min-height:140px;background:#0f0f1a;border:1px solid #2a2a3a;border-radius:8px;padding:12px;color:#eaeaea;resize:vertical;box-sizing:border-box}
+    button.primary{width:100%;padding:12px;border-radius:8px;border:none;margin-top:12px;background:linear-gradient(90deg,#10b981,#22c55e);color:white;font-weight:700;cursor:pointer}
+    button.primary[disabled]{opacity:.6;cursor:not-allowed}
+    .result{margin-top:14px;padding:12px;border-radius:8px;background:#0e0e1b;border:1px solid #2a2a3a;white-space:pre-wrap;color:#e6e6e6;display:none}
+    .meta{font-size:13px;color:#9aa0b4;margin-top:10px}
+    .small{font-size:12px;color:#9aa0b4}
+    .spinner{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:white;animation:spin 0.9s linear infinite;margin-right:8px;vertical-align:middle}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .error{color:#ffb4b4}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1>NLPify — Simple Frontend</h1>
+      <div class="tabs" role="tablist" aria-label="Tasks">
+        <button class="tab active" data-task="summarize">✨ Summarize</button>
+        <button class="tab" data-task="sentiment">😊 Sentiment</button>
+        <button class="tab" data-task="ner">🏷️ NER</button>
+        <button class="tab" data-task="rag">🔍 RAG Query</button>
+      </div>
+
+      <label class="small">Enter text / query</label>
+      <textarea id="text-input" placeholder="Enter text to summarize..."></textarea>
+
+      <button id="submit-button" class="primary">Generate</button>
+      <div id="meta" class="meta"></div>
+
+      <div id="result" class="result" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Elements
+    const tabs = document.querySelectorAll('.tab');
+    const textInput = document.getElementById('text-input');
+    const submitButton = document.getElementById('submit-button');
+    const resultEl = document.getElementById('result');
+    const meta = document.getElementById('meta');
+
+    function activeTask() {
+      return document.querySelector('.tab.active').dataset.task;
+    }
+
+    // Tab switching behavior
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      // update placeholder and button label
+      const task = t.dataset.task;
+      if (task === 'summarize') {
+        textInput.placeholder = 'Enter text to summarize...';
+        submitButton.textContent = 'Generate Summary';
+      } else if (task === 'sentiment') {
+        textInput.placeholder = 'Enter text to analyze sentiment...';
+        submitButton.textContent = 'Analyze Sentiment';
+      } else if (task === 'ner') {
+        textInput.placeholder = 'Enter text for NER extraction...';
+        submitButton.textContent = 'Extract Entities';
+      } else if (task === 'rag') {
+        textInput.placeholder = 'Enter a question/query for RAG...';
+        submitButton.textContent = 'Run RAG Query';
+      }
+      resultEl.style.display = 'none';
+      resultEl.textContent = '';
+      meta.textContent = '';
+    }));
+
+    // Utility: show result / error
+    function showResult(text) {
+      resultEl.style.display = 'block';
+      resultEl.textContent = text;
+    }
+    function showError(text) {
+      resultEl.style.display = 'block';
+      resultEl.textContent = 'Error: ' + text;
+      resultEl.classList.add('error');
+    }
+    function clearError() {
+      resultEl.classList.remove('error');
+    }
+
+    // Build backend URL mapping
+    function endpointForTask(task) {
+      if (task === 'summarize') return '/summarize';
+      if (task === 'sentiment') return '/sentiment';
+      if (task === 'ner') return '/ner';
+      if (task === 'rag') return '/rag-query';
+      return '/summarize';
+    }
+
+    // Click handler
+    submitButton.addEventListener('click', async () => {
+      clearError();
+      resultEl.style.display = 'none';
+      resultEl.textContent = '';
+      meta.textContent = '';
+
+      const text = textInput.value.trim();
+      if (!text) {
+        alert('Please enter text or query.');
+        return;
+      }
+
+      const task = activeTask();
+      const endpoint = endpointForTask(task);
+      // Build matching request body to backend schema
+      const payload = (task === 'rag') ? { query: text } : { text: text };
+
+      // UI feedback
+      submitButton.disabled = true;
+      const spinner = document.createElement('span');
+      spinner.className = 'spinner';
+      submitButton.prepend(spinner);
+      submitButton.style.opacity = '0.9';
+      meta.textContent = 'Sending request to backend...';
+
+      const backendFull = `http://127.0.0.1:8000${endpoint}`; // explicit host:port
+
+      const startTime = Date.now();
+      try {
+        const res = await fetch(backendFull, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const took = Date.now() - startTime;
+        meta.textContent = `HTTP ${res.status} — took ${took} ms`;
+
+        // Try parse JSON, fallback to text
+        const contentType = res.headers.get('content-type') || '';
+        let body = null;
+        if (contentType.includes('application/json')) {
+          body = await res.json();
+        } else {
+          body = await res.text();
+        }
+
+        if (!res.ok) {
+          // Display JSON error clearly
+          if (typeof body === 'object') {
+            showError(JSON.stringify(body, null, 2));
+          } else {
+            showError(String(body));
+          }
+        } else {
+          // Successful -> display by task
+          if (task === 'summarize') {
+            if (body && body.summary) showResult(body.summary);
+            else showResult(JSON.stringify(body, null, 2));
+          } else if (task === 'sentiment') {
+            showResult(JSON.stringify(body, null, 2));
+          } else if (task === 'ner') {
+            showResult(JSON.stringify(body, null, 2));
+          } else if (task === 'rag') {
+            // RAG returns { answer: "..." } in our backend design
+            if (body && (body.answer || body.result)) showResult(body.answer || body.result);
+            else showResult(JSON.stringify(body, null, 2));
+          } else {
+            showResult(JSON.stringify(body, null, 2));
+          }
+        }
+      } catch (err) {
+        console.error('Fetch error', err);
+        showError('Could not connect to backend. Is it running? See console for details.');
+      } finally {
+        // cleanup spinner and reset button label
+        const s = submitButton.querySelector('.spinner');
+        if (s) s.remove();
+        submitButton.disabled = false;
+        submitButton.style.opacity = '';
+      }
+    });
+
+    // Helpful: focus the textarea
+    textInput.focus();
+  </script>
+</body>
+</html>

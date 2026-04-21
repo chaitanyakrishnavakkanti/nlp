@@ -1,0 +1,94 @@
+
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, arrows.meta, positioning, calc, shadows}
+\usepackage{geometry}
+\geometry{a4paper, margin=0.5in, landscape}
+
+\begin{document}
+
+\section*{MedLink Pro: Clinical Intelligence Agentic Architecture}
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[
+        node distance=2.5cm and 3cm,
+        align=center,
+        font=\sffamily\small,
+        agent_node/.style={rectangle, rounded corners=5pt, minimum width=3.2cm, minimum height=1.3cm, draw=black!40, thick, drop shadow={opacity=0.2}},
+        sub_node/.style={rectangle, rounded corners=3pt, minimum width=2.4cm, minimum height=0.9cm, draw=black!15, fill=gray!5, font=\sffamily\scriptsize, drop shadow={opacity=0.1}},
+        center_node/.style={rectangle, rounded corners=10pt, minimum width=4.5cm, minimum height=1.8cm, draw=white, fill=red!60, text=white, font=\sffamily\bfseries\Large, drop shadow},
+        arrow/.style={thick, stealth-stealth, draw=black!50, line width=1.2pt},
+        swarm_link/.style={dashed, draw=blue!30, thin}
+    ]
+
+    % Center Node
+    \node (center) [center_node] {MEDLINK PRO \\ CLINICAL \\ INTELLIGENCE};
+
+    % 1. Diagnostic Assistant Agent (Top Left)
+    \node (diag) [agent_node, fill=orange!35, above left=2.5cm and 2.5cm of center] {1. Diagnostic \\ Assistant Agent};
+    \node (diag_1) [sub_node, left=1cm of diag, yshift=1cm] {1.2 Symptom \\ Mapping};
+    \node (diag_2) [sub_node, above=0.6cm of diag] {1.1 Rank \\ Diagnoses};
+    \node (diag_3) [sub_node, right=1cm of diag, yshift=1cm] {1.3 Clinical \\ Reasoning};
+    \foreach \i in {1,2,3} \draw [black!25] (diag) -- (diag_\i);
+
+    % 2. Treatment Planner Agent (Top Right)
+    \node (treat) [agent_node, fill=green!35, above right=2.5cm and 2.5cm of center] {2. Treatment \\ Planner Agent};
+    \node (treat_1) [sub_node, left=1cm of treat, yshift=1cm] {2.2 Multi-modal \\ Care};
+    \node (treat_2) [sub_node, above=0.6cm of treat] {2.1 Therapeutic \\ Roadmap};
+    \node (treat_3) [sub_node, right=1cm of treat, yshift=1cm] {2.3 Protocol \\ Selection};
+    \foreach \i in {1,2,3} \draw [black!25] (treat) -- (treat_\i);
+
+    % 3. Radiology Expert Agent (Right)
+    \node (radio) [agent_node, fill=orange!20, right=4.5cm of center] {3. Radiology \\ Expert Agent};
+    \node (radio_1) [sub_node, right=1cm of radio, yshift=1.2cm] {3.2 Anomaly \\ Detection};
+    \node (radio_2) [sub_node, right=1cm of radio] {3.1 Image \\ Interpretation};
+    \node (radio_3) [sub_node, right=1cm of radio, yshift=-1.2cm] {3.3 Pattern \\ Analysis};
+    \foreach \i in {1,2,3} \draw [black!25] (radio) -- (radio_\i);
+
+    % 4. Compliance Officer Agent (Bottom Right)
+    \node (comp) [agent_node, fill=purple!25, below right=2.5cm and 2.5cm of center] {4. Compliance \\ Officer Agent};
+    \node (comp_1) [sub_node, left=1cm of comp, yshift=-1cm] {4.2 Ethical \\ Audit};
+    \node (comp_2) [sub_node, below=0.6cm of comp] {4.1 HIPAA/GDPR \\ Standards};
+    \node (comp_3) [sub_node, right=1cm of comp, yshift=-1cm] {4.3 Privacy \\ Controls};
+    \foreach \i in {1,2,3} \draw [black!25] (comp) -- (comp_\i);
+
+    % 5. Patient Educator Agent (Bottom Left)
+    \node (edu) [agent_node, fill=magenta!25, below left=2.5cm and 2.5cm of center] {5. Patient \\ Educator Agent};
+    \node (edu_1) [sub_node, left=1cm of edu, yshift=-1cm] {5.2 FAQ \\ Generation};
+    \node (edu_2) [sub_node, below=0.6cm of edu] {5.1 Jargon \\ Translation};
+    \node (edu_3) [sub_node, right=1cm of edu, yshift=-1cm] {5.3 Health \\ Literacy};
+    \foreach \i in {1,2,3} \draw [black!25] (edu) -- (edu_\i);
+
+    % 6. Pharmacology Expert Agent (Left)
+    \node (phar) [agent_node, fill=green!20, left=4.5cm of center] {6. Pharmacology \\ Expert Agent};
+    \node (phar_1) [sub_node, left=1cm of phar, yshift=1.2cm] {6.2 Contra- \\ indications};
+    \node (phar_2) [sub_node, left=1cm of phar] {6.1 Interaction \\ Analysis};
+    \node (phar_3) [sub_node, left=1cm of phar, yshift=-1.2cm] {6.3 Safety \\ Protocols};
+    \foreach \i in {1,2,3} \draw [black!25] (phar) -- (phar_\i);
+
+    % Inter-Agent Swarm Links (Novelty: Collaborative Reasoning)
+    \draw [swarm_link] (diag) to[bend left=20] (radio);
+    \draw [swarm_link] (phar) to[bend right=20] (treat);
+    \draw [swarm_link] (comp) to[bend right=20] (edu);
+
+    % Connections to Center
+    \draw [arrow] (diag) -- (center);
+    \draw [arrow] (treat) -- (center);
+    \draw [arrow] (radio) -- (center);
+    \draw [arrow] (comp) -- (center);
+    \draw [arrow] (edu) -- (center);
+    \draw [arrow] (phar) -- (center);
+
+    % Legend / Engine Box
+    \node[draw=black!20, fill=white, rounded corners, below=1cm of center, font=\sffamily\tiny] {
+        \textbf{Technical Engine Layer:} \\
+        Local Ollama (Inference) | BERT (NER) | MiniLM (RAG)
+    };
+
+    \end{tikzpicture}
+    \caption{MedLink Pro: Hub-and-Spoke Mindmap of Specialist Agent Hubs}
+\end{figure}
+
+\end{document}

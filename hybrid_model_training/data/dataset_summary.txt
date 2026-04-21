@@ -1,0 +1,6 @@
+Hybrid Training Dataset Summary
+Text samples: 6000
+Tabular samples: 8000
+Disease classes: 12
+Symptoms tracked: 38
+Model architecture target: BERT + Clinical RoBERTa fusion

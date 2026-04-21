@@ -1,0 +1,114 @@
+\documentclass[tikz, border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc}
+
+\begin{document}
+
+\begin{tikzpicture}[
+    node distance=1.5cm and 2.5cm,
+    agent/.style={
+        rectangle,
+        rounded corners,
+        draw=black,
+        thick,
+        minimum height=1.5cm,
+        minimum width=3.5cm,
+        text centered,
+        text width=3.5cm
+    },
+    hub/.style={
+        agent,
+        fill=blue!20,
+        shape=cylinder,
+        shape border rotate=90,
+        aspect=0.25
+    },
+    orchestrator/.style={
+        agent,
+        fill=green!20
+    },
+    central/.style={
+        agent,
+        fill=red!30,
+        shape=octagon,
+        font=\bfseries
+    },
+    data/.style={
+        agent,
+        shape=cylinder,
+        shape border rotate=90,
+        fill=purple!20,
+        aspect=0.3
+    },
+    io/.style={
+        agent,
+        shape=ellipse,
+        fill=gray!20
+    },
+    arrow/.style={
+        -Stealth,
+        thick
+    },
+    dashed_arrow/.style={
+        -Stealth,
+        thick,
+        dashed
+    }
+]
+
+% Title
+\node[text width=18cm, align=center, font=\Large\bfseries] at (8, 8) {MedLink Pro: System Orchestration Architecture};
+
+% Central Coordinator Agent
+\node[central] (coordinator) at (8, 4) {Coordinator Agent (Chief Integrator)};
+
+% System Orchestration Agents
+\node[orchestrator, left=of coordinator] (validator) {Clinical Validation Agent (Fact-Checker)};
+\node[orchestrator, right=of coordinator] (auditor) {Clinical Logic Auditor (Safety Guardian)};
+\node[orchestrator, above=of coordinator, yshift=1cm] (optimizer) {Neural Optimization Engine (RLCF Loop)};
+\node[orchestrator, below=of coordinator, yshift=-1cm] (visualizer) {Flowchart Architect (Visualizer)};
+
+% Evidence Librarian (RAG)
+\node[data, below=of validator, yshift=-1cm] (librarian) {Evidence Librarian (Semantic RAG)};
+
+% Clinical Specialist Hubs
+\node[hub, below=of auditor, yshift=-1cm] (clinical_hubs) {6 Clinical Specialist Hubs};
+\node[text width=3.5cm, below=of clinical_hubs, yshift=-1cm, anchor=north, align=center, font=\scriptsize] {
+    - Diagnostic Assistant\par
+    - Treatment Planner\par
+    - Radiology Expert\par
+    - Compliance Officer\par
+    - Patient Educator\par
+    - Pharmacology Expert
+};
+
+
+% Input and Output
+\node[io, above=of optimizer, yshift=1cm] (input) {Case Submission};
+\node[io, below=of visualizer, yshift=-1cm] (output) {Final Ensemble Results (incl. Mermaid.js)};
+
+% Arrows
+\draw[arrow] (input) -- (coordinator);
+\draw[arrow] (coordinator) -- node[midway, right, text width=2cm] {Task Delegation} (clinical_hubs);
+\draw[arrow] (clinical_hubs) -- node[midway, left, text width=2cm] {Specialist Reports} (coordinator);
+
+\draw[arrow] (coordinator) -- node[midway, above] {Verify} (validator);
+\draw[arrow] (validator) -- node[midway, below] {Audit Report} (coordinator);
+
+\draw[arrow] (coordinator) -- node[midway, above] {Safety Check} (auditor);
+\draw[arrow] (auditor) -- node[midway, below] {Compliance Report} (coordinator);
+
+\draw[dashed_arrow] (coordinator) -- node[midway, left] {Feedback Loop} (optimizer);
+\draw[dashed_arrow] (optimizer) -- node[midway, right] {Agent Training} (coordinator);
+
+\draw[arrow] (coordinator) -- node[midway, left] {Generate Pathway} (visualizer);
+\draw[arrow] (visualizer) -- (output);
+
+\draw[arrow] (librarian) -- node[midway, right, text width=2.5cm] {Ground-Truth Research} (coordinator);
+\draw[arrow] (librarian) -- (clinical_hubs);
+\draw[arrow] (librarian) -- (validator);
+
+
+\end{tikzpicture}
+
+\end{document}
